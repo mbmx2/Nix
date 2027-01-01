@@ -11,13 +11,13 @@
     "spec": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["platforms", "nodes", "storageDomains", "workloads", "networkPolicy", "policies"],
+      "required": ["platforms", "nodes", "storageDomains", "workloads", "networkPolicyRef", "policies"],
       "properties": {
         "platforms": {"type": "array", "items": {"$ref": "#/$defs/platformTarget"}, "minItems": 1},
         "nodes": {"type": "array", "items": {"$ref": "node.schema.json"}},
         "storageDomains": {"type": "array", "items": {"$ref": "storage-domain.schema.json"}},
         "workloads": {"type": "array", "items": {"$ref": "incus-workload.schema.json"}},
-        "networkPolicy": {"$ref": "network-policy.schema.json"},
+        "networkPolicyRef": {"const": "network-policy.json"},
         "policies": {"$ref": "#/$defs/policies"}
       }
     }

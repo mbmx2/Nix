@@ -5,8 +5,8 @@
 ## Versión inicial
 
 - `desired-state.json`: objetivos y políticas transversales, estado `proposed`.
-- `network-policy.json`: estados deseados/observados de puertos y política de entrada/salida; inventario actual incompleto.
-- `schemas/platform.schema.json`: contrato raíz; referencia schemas locales de nodos, dominios de almacenamiento, workloads Incus y red.
+- `network-policy.json`: única fuente de verdad para estados deseados/observados de puertos y política de entrada/salida; inventario actual incompleto. El contrato de plataforma lo referencia.
+- `schemas/platform.schema.json`: contrato raíz; referencia schemas locales de nodos, dominios de almacenamiento y workloads Incus.
 - `schemas/node.schema.json`: plataforma, arquitectura, roles, recursos y capacidades por nodo.
 - `schemas/storage-domain.schema.json`: clasificación, CAS, derivados columnares, acceso y recuperación.
 - `schemas/incus-workload.schema.json`: tipo de instancia, imagen, límites, redes, persistencia, UI y ciclo de vida.
