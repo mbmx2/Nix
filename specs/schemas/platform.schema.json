@@ -1,6 +1,5 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://github.com/mbmx2/Nix/blob/main/specs/schemas/platform.schema.json",
   "title": "Nix platform desired-state contract",
   "type": "object",
   "additionalProperties": false,
@@ -12,20 +11,20 @@
     "spec": {
       "type": "object",
       "additionalProperties": false,
-      "required": ["platforms", "nodes", "storageDomains", "workloads", "policies"],
+      "required": ["platforms", "nodes", "storageDomains", "workloads", "networkPolicy", "policies"],
       "properties": {
         "platforms": {"type": "array", "items": {"$ref": "#/$defs/platformTarget"}, "minItems": 1},
         "nodes": {"type": "array", "items": {"$ref": "node.schema.json"}},
         "storageDomains": {"type": "array", "items": {"$ref": "storage-domain.schema.json"}},
         "workloads": {"type": "array", "items": {"$ref": "incus-workload.schema.json"}},
+        "networkPolicy": {"$ref": "network-policy.schema.json"},
         "policies": {"$ref": "#/$defs/policies"}
       }
     }
   },
   "$defs": {
     "metadata": {
-      "type": "object",
-      "additionalProperties": false,
+      "type": "object", "additionalProperties": false,
       "required": ["id", "title", "status", "evidence"],
       "properties": {
         "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
@@ -35,8 +34,7 @@
       }
     },
     "platformTarget": {
-      "type": "object",
-      "additionalProperties": false,
+      "type": "object", "additionalProperties": false,
       "required": ["os", "architectures", "status"],
       "properties": {
         "os": {"enum": ["arch-linux", "endeavouros", "generic-linux", "nixos", "macos", "windows-wsl2"]},
@@ -45,10 +43,18 @@
       }
     },
     "policies": {
-      "type": "object",
-      "additionalProperties": false,
-      "required": ["nix", "storage", "virtualization", "interfaces", "operations"],
+      "type": "object", "additionalProperties": false,
+      "required": ["installation", "nix", "storage", "virtualization", "interfaces", "operations"],
       "properties": {
+        "installation": {
+          "type": "object", "additionalProperties": false,
+          "required": ["declarativeLifecycleRequired", "managers", "bootstrapExceptionsMustBeDocumented"],
+          "properties": {
+            "declarativeLifecycleRequired": {"const": true},
+            "managers": {"type": "array", "items": {"enum": ["nix", "incus"]}, "minItems": 1, "uniqueItems": true},
+            "bootstrapExceptionsMustBeDocumented": {"const": true}
+          }
+        },
         "nix": {
           "type": "object", "additionalProperties": false,
           "required": ["profiles", "hostConfiguration", "secretValuesInGit", "humanApprovalBeforeHostMutation", "storeRelocation"],

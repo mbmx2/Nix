@@ -1,0 +1,15 @@
+{
+  "apiVersion": "nix.mbmx2/v1alpha1",
+  "kind": "NetworkPolicy",
+  "metadata": {
+    "id": "platform-network",
+    "status": "proposed",
+    "evidence": ["docs/evidence/2027-01-01/host-baseline.md"]
+  },
+  "spec": {
+    "defaultInbound": "deny",
+    "defaultOutbound": "declare-per-capability",
+    "inventoryStatus": "incomplete",
+    "entries": []
+  }
+}
