@@ -1,32 +1,30 @@
-# ADR 0001: alcance de plataforma inicial
+# ADR 0001: límites e integración de plataforma
 
-- **Estado:** propuesta, pendiente de aprobación del propietario.
+- **Estado:** requisitos del propietario aceptados; mecanismos específicos y estado deseado todavía propuestos.
 - **Fecha:** 2027-01-01.
-- **Contexto:** el repositorio está vacío y la visión busca administrar de forma reproducible la capa Nix entre equipos heterogéneos, incluidos algunos de bajos recursos. El primer entorno que el propietario identificó es Arch Linux y EndeavourOS.
+- **Contexto:** la visión entregada busca una capa Nix desacoplada, reproducible y extensible a equipos, laboratorios, almacenamiento, automatización y UIs. El propietario identifica Arch Linux/EndeavourOS como contexto personal de referencia y pide no intervenir ese sistema desde esta sesión.
 
-## Decisión propuesta
+## Decisiones de alcance
 
-1. Mantener este repositorio como fuente de verdad de configuración y distribución relacionadas con Nix, incluyendo declaraciones de integración; no convertirlo en la autoridad de datos CAS, identidad, orquestación ni ciclo de vida de VMs.
-2. Usar Arch Linux y EndeavourOS como primeros objetivos de validación. No afirmar soporte de una arquitectura hasta inventariarla y probarla; el soporte de otra distro o sistema queda fuera de esta etapa.
-3. Empezar por entorno de usuario y perfiles componibles; evaluar Home Manager standalone como adaptador. La administración privilegiada del host no se activa en la primera etapa.
-4. Hacer que el perfil mínimo sea liviano y que las capacidades costosas sean opt-in. Medir antes de delegar builds a una cache o builder remoto.
-5. Mantener fuera del repositorio secretos en claro, archivos de usuarios, datos operativos y procedimientos genéricos para mover el Nix store.
-6. Posponer virtualización, CAS, analítica y workflows hasta que haya contratos y pruebas propios. Nix podrá empaquetar y configurar sus componentes, pero no sustituir sus controladores.
+1. Este repositorio será fuente de verdad de configuración Nix y de contratos declarativos versionados para las integraciones del proyecto. No se convierte en el almacén autoritativo de datos ni en un scheduler universal.
+2. La arquitectura objetivo es integral y no se limita a instalar paquetes. El desarrollo se secuencia por riesgo y evidencia, sin llamar “MVP” al alcance final.
+3. Arch Linux y EndeavourOS son objetivos iniciales de integración; cada combinación y arquitectura requiere inventario y pruebas. El dato x86_64 observado no generaliza a todos los equipos.
+4. Incus es el requisito para gestionar nuevos workloads de virtualización/laboratorio; Docker no es el runtime objetivo para ellos. No se migran servicios existentes sin inventario, plan, backup y aprobación.
+5. Las UIs nativas son preferidas. Una WebUI es fallback cuando no haya interfaz nativa suficiente y se administra como workload Incus. No se permite acceso remoto anónimo; una interfaz sin login propio debe estar restringida/aislada o protegida por identidad confiable.
+6. La documentación conserva registros visibles, documentos entregados/generados, evidencia y contratos, con sanitización obligatoria para el repositorio público. No se archivan mensajes internos del agente ni volcados sensibles sin redactar.
+7. Ninguna declaración en Git autoriza por sí misma mutación del host. Los cambios privilegiados/destructivos requieren plan, revisión, recuperación y consentimiento explícito.
 
 ## Consecuencias
 
-- La portabilidad será explícita y basada en evidencia, no una promesa de comportamiento uniforme.
-- El primer resultado puede ser útil sin instalar el catálogo completo ni exigir recursos de servidor en cada equipo.
-- Las configuraciones de host que dependan de permisos, kernel, init o filesystem requerirán adaptadores y validación específicos.
-- La capacidad de construir en remoto podrá reducir carga local, pero no resolverá por sí misma la ejecución distribuida.
+- La configuración será portable por contratos y adaptadores, no idéntica en cada sistema.
+- La capacidad, roles y perfiles de cada nodo serán datos explícitos; el perfil mínimo no debe forzar herramientas pesadas.
+- CAS, extracción content-aware y datos columnares tienen contratos y ciclo de vida separados del Nix store.
+- El reporte recibido muestra áreas ya configuradas y servicios imperativos; se tratan como estado preexistente que debe reconciliarse, no como permiso para reinstalar o reemplazar.
+- Aún no están aprobados Home Manager como único adaptador de usuario, backend CAS, motor final columnar, sistema de identidad, scheduler, cache/builder ni política de almacenamiento físico.
 
-## Alternativas consideradas
+## Alternativas rechazadas
 
-- **Soportar todos los sistemas desde el comienzo:** se descarta para la primera etapa porque no se han inventariado ni probado equipos y adaptadores.
-- **Administrar el host completo mediante Nix desde el primer cambio:** se pospone por el riesgo y las diferencias de plataforma; requiere respaldo, activación revisada y recuperación demostrada.
-- **Instalar un perfil idéntico en cada equipo:** se descarta porque los recursos y roles varían.
-- **Usar Nix como plano de control de VMs, datos y jobs:** se descarta; Nix produce configuraciones/cierres reproducibles, no reemplaza virtualizadores, almacenes ni schedulers.
-
-## Aprobación pendiente
-
-Confirmar si Home Manager standalone es el adaptador inicial deseado, inventariar arquitecturas/versiones de Arch y EndeavourOS, y acordar qué cambios de host se permitirían después de la fase de laboratorio.
+- **Una configuración idéntica para todos los hosts:** ignora OS, arquitectura, recursos y dispositivos.
+- **Nix como controlador directo de toda infraestructura/datos:** confunde composición de cierres con ciclo de vida de VMs, datos y ejecución.
+- **Docker como base de los nuevos labs:** no cumple el requisito del propietario de administrar esos workloads mediante Incus.
+- **Despliegue automático al recibir un commit:** no ofrece revisión del plan, aprobación ni evidencia/recuperación suficientes.

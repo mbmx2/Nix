@@ -1,0 +1,65 @@
+{
+  "apiVersion": "nix.mbmx2/v1alpha1",
+  "kind": "PlatformDesiredState",
+  "metadata": {
+    "id": "personal-lab-platform",
+    "title": "Nix, almacenamiento y laboratorios multisistema",
+    "status": "proposed",
+    "evidence": [
+      "docs/archive/sources/vision-arquitectura-nix-cas-multisistema.md",
+      "docs/evidence/2027-01-01/host-baseline.md"
+    ]
+  },
+  "spec": {
+    "platforms": [
+      {"os": "arch-linux", "architectures": ["x86_64"], "status": "validation-target"},
+      {"os": "endeavouros", "architectures": ["x86_64"], "status": "validation-target"},
+      {"os": "generic-linux", "architectures": [], "status": "future"},
+      {"os": "nixos", "architectures": [], "status": "future"},
+      {"os": "macos", "architectures": [], "status": "future"},
+      {"os": "windows-wsl2", "architectures": [], "status": "future"}
+    ],
+    "nodes": [],
+    "storageDomains": [],
+    "workloads": [],
+    "policies": {
+      "nix": {
+        "profiles": ["minimal", "operator", "development", "data-analytics", "lab"],
+        "hostConfiguration": "platform-adapter-only",
+        "secretValuesInGit": false,
+        "humanApprovalBeforeHostMutation": true,
+        "storeRelocation": "host-specific-reviewed"
+      },
+      "storage": {
+        "casRequired": true,
+        "contentAwareRequired": true,
+        "columnarRequired": true,
+        "backendSelection": "pending",
+        "sourceObjectsImmutable": true,
+        "quarantineBeforePublication": true,
+        "columnarFormats": ["parquet", "arrow-ipc"],
+        "queryEngine": "duckdb-candidate",
+        "restoreEvidenceRequired": true
+      },
+      "virtualization": {
+        "provider": "incus",
+        "dockerForNewWorkloads": false,
+        "declarativeWorkloadDefinitions": true,
+        "resourceLimitsRequired": true,
+        "ephemeralLabsRequired": true
+      },
+      "interfaces": {
+        "nativeFirst": true,
+        "webFallback": "incus-managed",
+        "unauthenticatedRemoteAccess": false,
+        "passwordlessAllowedOnlyWhen": "local-isolated-or-protected-by-trusted-identity"
+      },
+      "operations": {
+        "planBeforeApply": true,
+        "traceabilityRequired": true,
+        "humanApprovalForPrivilegedOrDestructiveChanges": true,
+        "rollbackOrRestoreEvidenceRequired": true
+      }
+    }
+  }
+}

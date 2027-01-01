@@ -1,0 +1,68 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mbmx2/Nix/blob/main/specs/schemas/node.schema.json",
+  "title": "Cluster node contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "properties": {
+    "apiVersion": {"const": "nix.mbmx2/v1alpha1"},
+    "kind": {"const": "Node"},
+    "metadata": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "status"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+        "status": {"enum": ["proposed", "approved", "implemented", "verified"]},
+        "evidence": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "spec": {
+      "type": "object", "additionalProperties": false,
+      "required": ["platform", "roles", "resources", "capabilities", "nix"],
+      "properties": {
+        "platform": {
+          "type": "object", "additionalProperties": false,
+          "required": ["os", "architecture"],
+          "properties": {
+            "os": {"enum": ["arch-linux", "endeavouros", "generic-linux", "nixos", "macos", "windows-wsl2"]},
+            "distributionVersion": {"type": "string"},
+            "kernel": {"type": "string"},
+            "architecture": {"enum": ["x86_64", "aarch64"]}
+          }
+        },
+        "roles": {"type": "array", "items": {"enum": ["operator", "builder", "worker", "storage", "lab-host", "client"]}, "minItems": 1, "uniqueItems": true},
+        "resources": {
+          "type": "object", "additionalProperties": false,
+          "required": ["cpuThreads", "memoryBytes", "storage"],
+          "properties": {
+            "cpuThreads": {"type": "integer", "minimum": 1},
+            "memoryBytes": {"type": "integer", "minimum": 1},
+            "storage": {
+              "type": "array", "items": {
+                "type": "object", "additionalProperties": false,
+                "required": ["role", "capacityBytes"],
+                "properties": {
+                  "role": {"enum": ["nix-store", "cas", "lab", "persistent", "cache", "backup"]},
+                  "capacityBytes": {"type": "integer", "minimum": 1},
+                  "freeBytes": {"type": "integer", "minimum": 0},
+                  "features": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+                }
+              }
+            }
+          }
+        },
+        "capabilities": {"type": "array", "items": {"enum": ["nix-build", "remote-build", "incus", "kvm", "btrfs", "gui", "columnar-query"]}, "uniqueItems": true},
+        "nix": {
+          "type": "object", "additionalProperties": false,
+          "required": ["adapter", "profiles"],
+          "properties": {
+            "adapter": {"enum": ["standalone", "home-manager", "nixos", "nix-darwin", "none"]},
+            "profiles": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+            "remoteBuilder": {"type": "boolean"}
+          }
+        }
+      }
+    }
+  }
+}

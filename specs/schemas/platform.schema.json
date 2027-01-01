@@ -1,0 +1,112 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mbmx2/Nix/blob/main/specs/schemas/platform.schema.json",
+  "title": "Nix platform desired-state contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "properties": {
+    "apiVersion": {"const": "nix.mbmx2/v1alpha1"},
+    "kind": {"const": "PlatformDesiredState"},
+    "metadata": {"$ref": "#/$defs/metadata"},
+    "spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["platforms", "nodes", "storageDomains", "workloads", "policies"],
+      "properties": {
+        "platforms": {"type": "array", "items": {"$ref": "#/$defs/platformTarget"}, "minItems": 1},
+        "nodes": {"type": "array", "items": {"$ref": "node.schema.json"}},
+        "storageDomains": {"type": "array", "items": {"$ref": "storage-domain.schema.json"}},
+        "workloads": {"type": "array", "items": {"$ref": "incus-workload.schema.json"}},
+        "policies": {"$ref": "#/$defs/policies"}
+      }
+    }
+  },
+  "$defs": {
+    "metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "status", "evidence"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+        "title": {"type": "string", "minLength": 1},
+        "status": {"enum": ["proposed", "approved", "implemented", "verified"]},
+        "evidence": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "platformTarget": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["os", "architectures", "status"],
+      "properties": {
+        "os": {"enum": ["arch-linux", "endeavouros", "generic-linux", "nixos", "macos", "windows-wsl2"]},
+        "architectures": {"type": "array", "items": {"enum": ["x86_64", "aarch64"]}, "uniqueItems": true},
+        "status": {"enum": ["validation-target", "experimental", "future", "supported", "unsupported"]}
+      }
+    },
+    "policies": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["nix", "storage", "virtualization", "interfaces", "operations"],
+      "properties": {
+        "nix": {
+          "type": "object", "additionalProperties": false,
+          "required": ["profiles", "hostConfiguration", "secretValuesInGit", "humanApprovalBeforeHostMutation", "storeRelocation"],
+          "properties": {
+            "profiles": {"type": "array", "items": {"type": "string"}, "minItems": 1, "uniqueItems": true},
+            "hostConfiguration": {"enum": ["platform-adapter-only", "managed-by-approved-adapter"]},
+            "secretValuesInGit": {"const": false},
+            "humanApprovalBeforeHostMutation": {"const": true},
+            "storeRelocation": {"enum": ["not-automated", "host-specific-reviewed"]}
+          }
+        },
+        "storage": {
+          "type": "object", "additionalProperties": false,
+          "required": ["casRequired", "contentAwareRequired", "columnarRequired", "backendSelection", "sourceObjectsImmutable", "quarantineBeforePublication", "columnarFormats", "queryEngine", "restoreEvidenceRequired"],
+          "properties": {
+            "casRequired": {"const": true},
+            "contentAwareRequired": {"const": true},
+            "columnarRequired": {"const": true},
+            "backendSelection": {"enum": ["pending", "approved"]},
+            "sourceObjectsImmutable": {"const": true},
+            "quarantineBeforePublication": {"const": true},
+            "columnarFormats": {"type": "array", "items": {"enum": ["parquet", "arrow-ipc"]}, "minItems": 1, "uniqueItems": true},
+            "queryEngine": {"enum": ["duckdb-candidate", "approved"]},
+            "restoreEvidenceRequired": {"const": true}
+          }
+        },
+        "virtualization": {
+          "type": "object", "additionalProperties": false,
+          "required": ["provider", "dockerForNewWorkloads", "declarativeWorkloadDefinitions", "resourceLimitsRequired", "ephemeralLabsRequired"],
+          "properties": {
+            "provider": {"const": "incus"},
+            "dockerForNewWorkloads": {"const": false},
+            "declarativeWorkloadDefinitions": {"const": true},
+            "resourceLimitsRequired": {"const": true},
+            "ephemeralLabsRequired": {"const": true}
+          }
+        },
+        "interfaces": {
+          "type": "object", "additionalProperties": false,
+          "required": ["nativeFirst", "webFallback", "unauthenticatedRemoteAccess", "passwordlessAllowedOnlyWhen"],
+          "properties": {
+            "nativeFirst": {"const": true},
+            "webFallback": {"const": "incus-managed"},
+            "unauthenticatedRemoteAccess": {"const": false},
+            "passwordlessAllowedOnlyWhen": {"const": "local-isolated-or-protected-by-trusted-identity"}
+          }
+        },
+        "operations": {
+          "type": "object", "additionalProperties": false,
+          "required": ["planBeforeApply", "traceabilityRequired", "humanApprovalForPrivilegedOrDestructiveChanges", "rollbackOrRestoreEvidenceRequired"],
+          "properties": {
+            "planBeforeApply": {"const": true},
+            "traceabilityRequired": {"const": true},
+            "humanApprovalForPrivilegedOrDestructiveChanges": {"const": true},
+            "rollbackOrRestoreEvidenceRequired": {"const": true}
+          }
+        }
+      }
+    }
+  }
+}

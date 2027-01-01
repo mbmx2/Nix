@@ -1,0 +1,92 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mbmx2/Nix/blob/main/specs/schemas/incus-workload.schema.json",
+  "title": "Incus workload desired-state contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "properties": {
+    "apiVersion": {"const": "nix.mbmx2/v1alpha1"},
+    "kind": {"const": "IncusWorkload"},
+    "metadata": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "status"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+        "status": {"enum": ["proposed", "approved", "implemented", "verified"]},
+        "evidence": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "spec": {
+      "type": "object", "additionalProperties": false,
+      "required": ["kind", "image", "resources", "network", "lifecycle", "storage"],
+      "properties": {
+        "kind": {"enum": ["container", "virtual-machine"]},
+        "image": {"type": "string", "minLength": 1},
+        "profiles": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "resources": {
+          "type": "object", "additionalProperties": false,
+          "required": ["cpuLimit", "memoryBytes"],
+          "properties": {
+            "cpuLimit": {"type": "number", "exclusiveMinimum": 0},
+            "memoryBytes": {"type": "integer", "minimum": 1}
+          }
+        },
+        "network": {
+          "type": "object", "additionalProperties": false,
+          "required": ["exposure"],
+          "properties": {
+            "exposure": {"enum": ["local", "private", "public"]},
+            "networkRef": {"type": "string"},
+            "ports": {"type": "array", "items": {"type": "integer", "minimum": 1, "maximum": 65535}, "uniqueItems": true}
+          }
+        },
+        "storage": {
+          "type": "array", "items": {
+            "type": "object", "additionalProperties": false,
+            "required": ["poolRef", "sizeBytes", "persistence"],
+            "properties": {
+              "poolRef": {"type": "string"},
+              "sizeBytes": {"type": "integer", "minimum": 1},
+              "persistence": {"enum": ["ephemeral", "persistent"]},
+              "backupPolicyRef": {"type": "string"}
+            }
+          }
+        },
+        "lifecycle": {
+          "type": "object", "additionalProperties": false,
+          "required": ["ephemeral", "destroyRequiresApproval"],
+          "properties": {
+            "ephemeral": {"type": "boolean"},
+            "destroyRequiresApproval": {"const": true},
+            "expirySeconds": {"type": "integer", "minimum": 1},
+            "snapshotBeforeMutation": {"type": "boolean"}
+          }
+        },
+        "ui": {
+          "type": "object", "additionalProperties": false,
+          "required": ["presentation"],
+          "properties": {
+            "presentation": {"enum": ["native", "web"]},
+            "authMode": {"enum": ["authenticated", "trusted-identity", "local-only"]}
+          }
+        },
+        "secretRefs": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"spec": {"properties": {"ui": {"properties": {"presentation": {"const": "web"}}}}}}},
+      "then": {"properties": {"spec": {"properties": {"ui": {"required": ["authMode"]}}}}
+    },
+    {
+      "if": {"properties": {"spec": {"properties": {"ui": {"properties": {"authMode": {"const": "local-only"}}}}}}},
+      "then": {"properties": {"spec": {"properties": {"network": {"properties": {"exposure": {"const": "local"}}}}}}
+    },
+    {
+      "if": {"properties": {"spec": {"properties": {"network": {"properties": {"exposure": {"const": "public"}}}}}}},
+      "then": {"properties": {"spec": {"properties": {"ui": {"properties": {"authMode": {"enum": ["authenticated", "trusted-identity"]}}}}}}
+    }
+  ]
+}

@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mbmx2/Nix/blob/main/specs/schemas/storage-domain.schema.json",
+  "title": "CAS and derived-data domain contract",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["apiVersion", "kind", "metadata", "spec"],
+  "properties": {
+    "apiVersion": {"const": "nix.mbmx2/v1alpha1"},
+    "kind": {"const": "StorageDomain"},
+    "metadata": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "status"],
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
+        "status": {"enum": ["proposed", "approved", "implemented", "verified"]},
+        "evidence": {"type": "array", "items": {"type": "string"}}
+      }
+    },
+    "spec": {
+      "type": "object", "additionalProperties": false,
+      "required": ["classification", "objects", "ingest", "derivedData", "access", "backup"],
+      "properties": {
+        "classification": {"enum": ["unclassified", "public", "internal", "confidential", "restricted"]},
+        "objects": {
+          "type": "object", "additionalProperties": false,
+          "required": ["contentAddressed", "hashAlgorithm", "immutableSource", "backend"],
+          "properties": {
+            "contentAddressed": {"const": true},
+            "hashAlgorithm": {"enum": ["sha256", "blake3", "pending"]},
+            "immutableSource": {"const": true},
+            "backend": {"enum": ["git-annex", "filesystem-cas", "object-store", "pending"]},
+            "encryptionAtRest": {"enum": ["required", "policy-dependent", "pending"]}
+          }
+        },
+        "ingest": {
+          "type": "object", "additionalProperties": false,
+          "required": ["quarantine", "verifyBeforePublish", "preserveProvenance"],
+          "properties": {
+            "quarantine": {"const": true},
+            "verifyBeforePublish": {"const": true},
+            "preserveProvenance": {"const": true},
+            "resourceLimitsRequired": {"type": "boolean"}
+          }
+        },
+        "derivedData": {
+          "type": "object", "additionalProperties": false,
+          "required": ["contentAware", "columnar"],
+          "properties": {
+            "contentAware": {"type": "boolean"},
+            "columnar": {
+              "type": "object", "additionalProperties": false,
+              "required": ["enabled", "formats", "authoritativeForSourceObjects"],
+              "properties": {
+                "enabled": {"type": "boolean"},
+                "formats": {"type": "array", "items": {"enum": ["parquet", "arrow-ipc"]}, "uniqueItems": true},
+                "authoritativeForSourceObjects": {"const": false},
+                "queryEngine": {"enum": ["duckdb", "pending"]}
+              }
+            }
+          }
+        },
+        "access": {
+          "type": "object", "additionalProperties": false,
+          "required": ["leastPrivilege", "auditReadsAndWrites"],
+          "properties": {
+            "leastPrivilege": {"const": true},
+            "auditReadsAndWrites": {"const": true},
+            "identities": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
+          }
+        },
+        "backup": {
+          "type": "object", "additionalProperties": false,
+          "required": ["independentCopy", "restoreTestRequired", "retentionPolicy"],
+          "properties": {
+            "independentCopy": {"const": true},
+            "restoreTestRequired": {"const": true},
+            "retentionPolicy": {"type": "string", "minLength": 1},
+            "rpoSeconds": {"type": "integer", "minimum": 0},
+            "rtoSeconds": {"type": "integer", "minimum": 0}
+          }
+        }
+      }
+    }
+  }
+}
