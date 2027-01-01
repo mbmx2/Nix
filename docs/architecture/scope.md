@@ -1,7 +1,7 @@
 # Alcance arquitectónico
 
 **Estado:** propuesta de arquitectura integral; aún no certifica implementación ni soporte.
-**Contexto de referencia:** equipo personal con Arch Linux y EndeavourOS, según la evidencia aportada por el propietario. No se autoriza desde este repositorio modificar ese host.
+**Contexto de referencia:** equipo personal con Arch Linux y EndeavourOS, según la evidencia aportada por el propietario. Esta revisión solo modifica el repositorio; no ejecuta ni autoriza cambios en ese host.
 
 ## Propósito
 
