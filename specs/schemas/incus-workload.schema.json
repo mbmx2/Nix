@@ -1,5 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://github.com/mbmx2/Nix/blob/main/specs/schemas/incus-workload.schema.json",
   "title": "Incus workload desired-state contract",
   "type": "object",
   "additionalProperties": false,

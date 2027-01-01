@@ -14,6 +14,9 @@
 
 Los schemas declaran JSON Schema Draft 2020-12; debe ejecutarse un validador de ese dialecto y comprobar `$ref` antes de afirmar que los contratos pasan. JSON es el formato inicial de intercambio. Un YAML legible puede añadirse con conversión reproducible y validación idéntica.
 
+Para validar localmente, instalar las herramientas declaradas en `tools/requirements-dev.txt`
+y `tools/package.json`, luego ejecutar `python3 tools/validate-contracts.py`.
+
 ## Reglas del contrato
 
 - No inventar capacidades físicas: los datos de nodos requieren inventario y procedencia.
