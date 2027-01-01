@@ -8,7 +8,8 @@
     "apiVersion": {"const": "nix.mbmx2/v1alpha1"},
     "kind": {"const": "IncusWorkload"},
     "metadata": {
-      "type": "object", "additionalProperties": false,
+      "type": "object",
+      "additionalProperties": false,
       "required": ["id", "status"],
       "properties": {
         "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$"},
@@ -17,14 +18,16 @@
       }
     },
     "spec": {
-      "type": "object", "additionalProperties": false,
+      "type": "object",
+      "additionalProperties": false,
       "required": ["kind", "image", "resources", "network", "lifecycle", "storage"],
       "properties": {
         "kind": {"enum": ["container", "virtual-machine"]},
         "image": {"type": "string", "minLength": 1},
         "profiles": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
         "resources": {
-          "type": "object", "additionalProperties": false,
+          "type": "object",
+          "additionalProperties": false,
           "required": ["cpuLimit", "memoryBytes"],
           "properties": {
             "cpuLimit": {"type": "number", "exclusiveMinimum": 0},
@@ -32,18 +35,33 @@
           }
         },
         "network": {
-          "type": "object", "additionalProperties": false,
+          "type": "object",
+          "additionalProperties": false,
           "required": ["exposure", "policyRef"],
           "properties": {
             "exposure": {"enum": ["local", "private", "public"]},
             "policyRef": {"type": "string"},
             "networkRef": {"type": "string"},
-            "authMode": {"enum": ["authenticated", "trusted-identity", "local-only"]}
-          }
+            "authMode": {"enum": ["authenticated", "trusted-identity", "network-isolated"]}
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {"exposure": {"const": "public"}},
+                "required": ["exposure"]
+              },
+              "then": {
+                "required": ["authMode"],
+                "properties": {"authMode": {"enum": ["authenticated", "trusted-identity"]}}
+              }
+            }
+          ]
         },
         "storage": {
-          "type": "array", "items": {
-            "type": "object", "additionalProperties": false,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
             "required": ["poolRef", "sizeBytes", "persistence"],
             "properties": {
               "poolRef": {"type": "string"},
@@ -54,7 +72,8 @@
           }
         },
         "lifecycle": {
-          "type": "object", "additionalProperties": false,
+          "type": "object",
+          "additionalProperties": false,
           "required": ["ephemeral", "destroyRequiresApproval"],
           "properties": {
             "ephemeral": {"type": "boolean"},
@@ -64,29 +83,25 @@
           }
         },
         "ui": {
-          "type": "object", "additionalProperties": false,
+          "type": "object",
+          "additionalProperties": false,
           "required": ["presentation"],
           "properties": {
             "presentation": {"enum": ["native", "web"]},
-            "authMode": {"enum": ["authenticated", "trusted-identity", "local-only"]}
-          }
+            "authMode": {"enum": ["authenticated", "trusted-identity"]}
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {"presentation": {"const": "web"}},
+                "required": ["presentation"]
+              },
+              "then": {"required": ["authMode"]}
+            }
+          ]
         },
         "secretRefs": {"type": "array", "items": {"type": "string"}, "uniqueItems": true}
       }
     }
-  },
-  "allOf": [
-    {
-      "if": {"properties": {"spec": {"properties": {"ui": {"properties": {"presentation": {"const": "web"}}}}}}},
-      "then": {"properties": {"spec": {"properties": {"ui": {"required": ["authMode"]}}}}
-    },
-    {
-      "if": {"properties": {"spec": {"properties": {"network": {"properties": {"authMode": {"const": "local-only"}}}}}}},
-      "then": {"properties": {"spec": {"properties": {"network": {"properties": {"exposure": {"const": "local"}}}}}}
-    },
-    {
-      "if": {"properties": {"spec": {"properties": {"network": {"properties": {"exposure": {"const": "public"}}}}}}},
-      "then": {"properties": {"spec": {"properties": {"network": {"required": ["authMode"], "properties": {"authMode": {"enum": ["authenticated", "trusted-identity"]}}}}}}
-    }
-  ]
+  }
 }
